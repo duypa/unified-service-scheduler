@@ -1,0 +1,30 @@
+# AI collaboration log
+
+What was asked, what the AI produced, what was wrong, and what changed. One short entry per phase or
+significant finding. The README narrative is written from this log.
+
+## Phase 0: Design (1 December 2026)
+
+Tools: Claude chat for the first draft; Claude Code for review, experiments and documents.
+
+| # | What happened | Found by | Result |
+|---|---|---|---|
+| 1 | Claude chat drafted [design](history/system-design-v0.1.md) and [instructions](history/CLAUDE-v0.1.md) v0.1 | | Starting point |
+| 2 | v0.1 retried a deterministic choice 3 times, so it could refuse valid bookings. Its planned test used capacity 1 and could not detect this | Claude Code | [Experiment](spikes/booking-concurrency/): v0.1 booked 40 of 150 valid requests. Replaced with a dealership lock and constraints, which booked 150 |
+| 3 | v0.1 did not handle deadlocks between concurrent inserts | Claude Code | Confirmed in PostgreSQL source and in the experiment |
+| 4 | v0.1 allowed one vehicle in two bays, mixed dealerships, and zero-length bookings | Claude Code | Added constraints; each tested by trying to break it |
+| 5 | Claude Code expected random choice with more retries to fail | Experiment | Expectation was wrong: 10 tries booked everything, with p95 about 1 s against 0.09 s for the lock. The design says so |
+| 6 | AI draft treated the frontend as out of scope | Owner | Design now covers the whole system, with a Built / Stubbed / Designed only status |
+| 7 | User journey clarified: show only times that can be booked | Owner | Alternative times after a refusal became redundant and were removed |
+| 8 | AI draft required `customerId`, although it already assumed that the customer is the vehicle's owner | Claude Code | Field removed |
+| 9 | AI draft said SQL Server could not declare the overlap rule | Owner's question | Wrong: slot rows with unique indexes can. Technology comparison rewritten |
+| 10 | AI said slot rows need 12 rows per hour booked | Owner's question | Wrong: 4 rows and 12 index entries. Corrected |
+| 11 | v0.1 instructions ticked Phase 0 as complete although `docs/` did not exist, and told tests to skip without Docker | Claude Code | Instructions rewritten. Tests fail without Docker |
+| 12 | AI design grew to about 790 lines | Owner | Rewritten around the brief's six items and the concurrency problem |
+| 13 | Guest booking with email and VIN was considered | Owner | Accounts chosen for a simpler flow; sign-in designed only |
+| 14 | AI design locked the whole dealership; owner suggested service type or time slot | Owner's question, then experiment | Locking service type (75 of 150) and start time (76 of 150) refused valid bookings. Dealership and day chosen: 15 ms median across days against 64 ms |
+| 15 | First run of the lock-scope test failed because of an error in the AI's script | Claude Code | Script fixed and rerun before using any result |
+
+**Verification used:** running the schema and strategies on PostgreSQL 18.7, reading official
+documentation, and checking that diagrams parse.
+**Not verified:** production performance (no load test), and SQL Server behaviour (not run).
