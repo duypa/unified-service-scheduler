@@ -1,7 +1,6 @@
 **/bin/
 **/obj/
 .git/
-.github/
 .vs/
 docs/
 tests/

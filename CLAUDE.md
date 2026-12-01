@@ -20,7 +20,7 @@ not built. The whole repository, including this file, will be reviewed.
 ## Stack
 
 .NET 10, C#, ASP.NET Core Minimal APIs, EF Core 10 with Npgsql, PostgreSQL 18, OpenTelemetry with
-`ILogger`, xUnit, Testcontainers, Docker Compose, GitHub Actions.
+`ILogger`, xUnit, Testcontainers, Docker Compose.
 
 Ask before adding any NuGet package beyond those this stack needs. Never guess a version: use
 `dotnet add package` and check the result. Do not add Serilog, MediatR, AutoMapper or FluentAssertions.

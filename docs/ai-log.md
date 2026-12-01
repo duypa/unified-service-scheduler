@@ -37,6 +37,18 @@ documentation, and checking that diagrams parse.
 | 2 | A passing unit test started to fail. The AI traced it to Windows Smart App Control blocking new builds, and left the security setting to the owner | Repeated test run | Owner turned it off; all tests pass |
 | 3 | The AI's "Docker missing" check passed wrongly, because Testcontainers found Docker another way | Claude Code | Check redone with an unreachable endpoint: tests fail as required |
 | 4 | Owner wanted to review each phase with one command | Owner | API container moved from Phase 6 to Phase 1 |
+| 5 | AI added a CI workflow, which the brief does not ask for | Owner | Removed, to focus on the requirements. Tests run locally; the Phase 7 clean-clone check stays |
 
 **Verified:** 6 tests; mutations of the Domain reference rule and readiness check are caught; one-command
-start from an empty database; readiness follows the database. **Not verified:** CI and a clean clone (not pushed).
+start from an empty database; readiness follows the database. **Not verified:** a clean clone (checked in Phase 7).
+
+## Phase 2: Domain rules (1 December 2026)
+
+| # | What happened | Found by | Result |
+|---|---|---|---|
+| 1 | Tests were written before the logic | Test run | 74 of 80 failed first, as expected |
+| 2 | AI code crashed when listing times for year 1 or 9999 | Claude Code | Dates outside the bookable range now return an empty list; test added |
+| 3 | Tests missed 3 of 24 deliberate breakages: bay order, last bookable day, UTC storage | Mutation check | Tests added; all 24 caught |
+| 4 | AI reported the phase ready without running its "without Docker" check | Owner's question | Check run with Docker unreachable: 85 of 85 pass |
+
+**Verified:** 89 tests (85 unit, 4 integration); build has no warnings. **Not verified:** a clean clone.

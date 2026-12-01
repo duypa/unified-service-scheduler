@@ -10,13 +10,13 @@ Coding rules: [CLAUDE.md](../CLAUDE.md).
 3. The owner reviews, asks questions, and approves or requests changes.
 4. After approval: `ai-log.md` entry, tick the box, commit on `develop`. **Only then does the next phase start.**
 
-Merge to `main` when CI passes. Push only when the owner asks.
+Merge to `main` after the owner's review in Phase 8. Push only when the owner asks.
 
 | Done | Phase | Requirements | Priority |
 |---|---|---|---|
 | [x] | 0. Design | | Must |
-| [ ] | 1. Scaffold | | Must |
-| [ ] | 2. Domain rules | FR-1, FR-3 | Must |
+| [x] | 1. Scaffold | | Must |
+| [x] | 2. Domain rules | FR-1, FR-3 | Must |
 | [ ] | 3. Database | FR-4, FR-5, FR-6 | Must |
 | [ ] | 4. Booking API | FR-1 to FR-7 | Must |
 | [ ] | 5. Cancellation and safe retry | FR-8 | Should |
@@ -33,11 +33,11 @@ Merge to `main` when CI passes. Push only when the owner asks.
 - Solution `UnifiedServiceScheduler.slnx`: Domain, Application, Infrastructure, Api, UnitTests, IntegrationTests.
 - `global.json`, `Directory.Build.props`, central package versions, `.editorconfig`, `.gitignore`, `.gitattributes`.
 - API image (non-root, with time-zone data) and `docker-compose.yml`: `docker compose up --build` starts PostgreSQL 18
-  and the API, with no other tools needed. GitHub Actions workflow.
+  and the API, with no other tools needed.
 - API with `/health/live` and `/health/ready`.
 
 **Tests:** Domain has no framework references; live returns 200; ready returns 200, and 503 without a database.
-**Exit:** build has no warnings, tests pass, CI passes.
+**Exit:** build has no warnings, tests pass.
 
 ## Phase 2. Domain rules (tests first)
 

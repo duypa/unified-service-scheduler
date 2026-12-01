@@ -203,7 +203,7 @@ Base path `/api/v1`. Errors are Problem Details (RFC 9457) with a stable `code` 
 | **OpenAPI, Swagger UI** | Contract and client stub generated from the code | Hand-written contract: drifts |
 | **OpenTelemetry, `ILogger`** | One vendor-neutral pipeline for all signals | **Serilog:** a second pipeline |
 | **xUnit, Testcontainers** | Tests run on real PostgreSQL, where the guarantees live | **In-memory database:** no constraints or locks |
-| **Docker Compose, GitHub Actions** | One command to run; tests on every push | **Kubernetes:** unnecessary locally |
+| **Docker Compose** | One command to run | **Kubernetes:** unnecessary locally |
 
 ## 9. Observability
 
