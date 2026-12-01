@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/UnifiedServiceScheduler.Api/UnifiedServiceScheduler.Api.csproj" />
+    <Project Path="src/UnifiedServiceScheduler.Application/UnifiedServiceScheduler.Application.csproj" />
+    <Project Path="src/UnifiedServiceScheduler.Domain/UnifiedServiceScheduler.Domain.csproj" />
+    <Project Path="src/UnifiedServiceScheduler.Infrastructure/UnifiedServiceScheduler.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UnifiedServiceScheduler.IntegrationTests/UnifiedServiceScheduler.IntegrationTests.csproj" />
+    <Project Path="tests/UnifiedServiceScheduler.UnitTests/UnifiedServiceScheduler.UnitTests.csproj" />
+  </Folder>
+</Solution>

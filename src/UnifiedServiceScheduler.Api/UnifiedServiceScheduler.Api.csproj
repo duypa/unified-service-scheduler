@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\UnifiedServiceScheduler.Application\UnifiedServiceScheduler.Application.csproj" />
+    <ProjectReference Include="..\UnifiedServiceScheduler.Infrastructure\UnifiedServiceScheduler.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
