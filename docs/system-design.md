@@ -227,10 +227,33 @@ Base path `/api/v1`. Errors are Problem Details (RFC 9457) with a stable `code` 
 | **Maintainability** | Pure Domain, unit-tested without a database. Shifts or leave can be added as extra busy intervals. Tests cover each requirement, including 20 requests for 1 place (1 succeeds) and 10 requests for 10 places (all succeed) |
 | **Security** | Not built, so the service must not be exposed publicly. Planned: OIDC sign-in; owners reach only their own vehicles and appointments, advisors only their dealership; rate limits; least-privilege database role |
 
-## 11. How GenAI was used in the design phase
+## 11. How GenAI was used, and how quality is ensured
 
 Claude (chat) drafted the first design. Claude Code then reviewed it, ran experiments and wrote this
 version, while the owner directed, questioned and decided.
+
+### Way of working
+
+The owner directs and approves; the AI proposes, implements and proves.
+
+```mermaid
+flowchart LR
+    R["Agree requirements<br/>and design"] --> P["Approve phased plan"] --> I["AI implements<br/>one phase"]
+    I --> E["AI runs exit check,<br/>shows evidence"] --> V{"Owner reviews"}
+    V -- "changes" --> I
+    V -- "approved" --> C["Log, commit"] --> N["Next phase"]
+```
+
+| Control | How it protects quality |
+|---|---|
+| **Instructions** ([`CLAUDE.md`](../CLAUDE.md)) | Rules that must not be broken, so the AI works within the design |
+| **Phased plan** ([`plan.md`](plan.md)) | Small steps, each with tests and an exit check; nothing starts before the last phase is approved |
+| **Evidence, not claims** | The AI reports commands, results and what it did not verify |
+| **Tests that can fail** | Protections are removed on purpose to prove that the tests notice |
+| **Owner review** | The owner questions, tests by hand, and commits only what is approved |
+| **AI log** ([`ai-log.md`](ai-log.md)) | Records AI mistakes, who found them, and what changed |
+
+### What this found in the design phase
 
 | What happened | Found by | Result |
 |---|---|---|
@@ -247,4 +270,4 @@ version, while the owner directed, questioned and decided.
 attempts to break the rules; version, locking and HTTP facts were checked against official documentation.
 
 **Lesson:** the first AI design was well written and wrong in a way its own test could not detect. Asking
-for evidence found the problem. Details: [`ai-log.md`](ai-log.md).
+for evidence found the problem.

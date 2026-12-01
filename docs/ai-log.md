@@ -28,3 +28,15 @@ Tools: Claude chat for the first draft; Claude Code for review, experiments and 
 **Verification used:** running the schema and strategies on PostgreSQL 18.7, reading official
 documentation, and checking that diagrams parse.
 **Not verified:** production performance (no load test), and SQL Server behaviour (not run).
+
+## Phase 1: Scaffold (1 December 2026)
+
+| # | What happened | Found by | Result |
+|---|---|---|---|
+| 1 | Test setup used a platform that xUnit v3 no longer supports on .NET 10 | Test run | Enabled Microsoft.Testing.Platform; removed two packages |
+| 2 | A passing unit test started to fail. The AI traced it to Windows Smart App Control blocking new builds, and left the security setting to the owner | Repeated test run | Owner turned it off; all tests pass |
+| 3 | The AI's "Docker missing" check passed wrongly, because Testcontainers found Docker another way | Claude Code | Check redone with an unreachable endpoint: tests fail as required |
+| 4 | Owner wanted to review each phase with one command | Owner | API container moved from Phase 6 to Phase 1 |
+
+**Verified:** 6 tests; mutations of the Domain reference rule and readiness check are caught; one-command
+start from an empty database; readiness follows the database. **Not verified:** CI and a clean clone (not pushed).

@@ -20,7 +20,7 @@ Merge to `main` when CI passes. Push only when the owner asks.
 | [ ] | 3. Database | FR-4, FR-5, FR-6 | Must |
 | [ ] | 4. Booking API | FR-1 to FR-7 | Must |
 | [ ] | 5. Cancellation and safe retry | FR-8 | Should |
-| [ ] | 6. Observability and containers | | Must |
+| [ ] | 6. Observability | | Must |
 | [ ] | 7. README and samples | FR-9 | Must |
 | [ ] | 8. Owner review | | Must |
 | [ ] | 9. Video and submission | | Must |
@@ -32,7 +32,8 @@ Merge to `main` when CI passes. Push only when the owner asks.
 
 - Solution `UnifiedServiceScheduler.slnx`: Domain, Application, Infrastructure, Api, UnitTests, IntegrationTests.
 - `global.json`, `Directory.Build.props`, central package versions, `.editorconfig`, `.gitignore`, `.gitattributes`.
-- `docker-compose.yml` with PostgreSQL 18 on port 5433; GitHub Actions workflow.
+- API image (non-root, with time-zone data) and `docker-compose.yml`: `docker compose up --build` starts PostgreSQL 18
+  and the API, with no other tools needed. GitHub Actions workflow.
 - API with `/health/live` and `/health/ready`.
 
 **Tests:** Domain has no framework references; live returns 200; ready returns 200, and 503 without a database.
@@ -55,16 +56,17 @@ Merge to `main` when CI passes. Push only when the owner asks.
 - Entities, EF Core mapping, and a migration with raw SQL for exclusion, check and composite foreign key constraints.
 - Dealership-and-day lock; translation of PostgreSQL errors by SQLSTATE and constraint name.
 - Seed data.
+- A `migrate` command that creates the tables and adds the seed data once; Compose runs it before the API starts.
 
 **Tests (real PostgreSQL, direct SQL):** each constraint exists by name and rejects a bad row; back-to-back
 bookings and rebooking a cancelled time are accepted; the lock waits, times out, and ignores other days.
-**Exit:** migration runs on an empty database; all tests pass.
+**Exit:** `docker compose up --build` on an empty database creates tables and seed data, and running it again changes nothing; all tests pass.
 
 ## Phase 4. Booking API (core)
 
 - `GET` dealerships, service types, availability; `POST` appointments; `GET` appointment.
 - Booking transaction: lock, read, select, insert, with the retry rules in `CLAUDE.md`.
-- Problem Details with error codes; OpenAPI and Swagger UI.
+- Problem Details with error codes; OpenAPI and Swagger UI at `/swagger`.
 
 | Concurrency test | Expected |
 |---|---|
@@ -77,7 +79,8 @@ bookings and rebooking a cancelled time are accepted; the lock waits, times out,
 
 **Also tested:** each error code; refusal when only the bay, only the technician, or only the
 qualification is missing.
-**Exit:** all tests pass, and the concurrency tests that depend on the lock are seen to fail with it removed.
+**Exit:** all tests pass; the concurrency tests that depend on the lock are seen to fail with it removed; the owner has booked an
+appointment in Swagger after a single `docker compose up --build`.
 
 ## Phase 5. Cancellation and safe retry
 
@@ -88,13 +91,12 @@ qualification is missing.
 key at two dealerships.
 **Exit:** all tests pass.
 
-## Phase 6. Observability and containers
+## Phase 6. Observability
 
 - JSON logs with trace ids, `BookAppointment` span, metrics from section 9 of the design; console output, OTLP by configuration.
-- API image (non-root, with time-zone data); Compose runs database, migration step, then API.
 
 **Tests:** logs for a booking contain no name, email or VIN.
-**Exit:** `docker compose up` works from nothing, and a booking can be followed by its trace id.
+**Exit:** a booking can be followed by its trace id.
 
 ## Phase 7. README and samples
 
