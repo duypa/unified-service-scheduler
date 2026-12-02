@@ -49,9 +49,8 @@ not running**. They prove the core booking rules:
 
 ## AI Collaboration Narrative
 
-I used Claude (chat) for a first draft of the design, then Claude Code as a coding agent for review,
-experiments, implementation and tests. I directed, questioned and decided; the AI proposed, built and had
-to prove its work.
+I used Claude Code as an AI agent for design, experiments, implementation and tests. I directed,
+questioned and decided; the AI proposed, built and had to prove its work.
 
 **Strategy: guide the AI with a design, rules and gates.**
 

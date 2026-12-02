@@ -241,8 +241,8 @@ Base path `/api/v1`. Errors are Problem Details (RFC 9457) with a stable `code` 
 
 ## 11. How GenAI was used, and how quality is ensured
 
-Claude (chat) drafted the first design. Claude Code then reviewed it, ran experiments and wrote this
-version, while the owner directed, questioned and decided.
+Claude Code reviewed a first AI draft, ran experiments and wrote this version, while the owner directed,
+questioned and decided.
 
 ### Way of working
 

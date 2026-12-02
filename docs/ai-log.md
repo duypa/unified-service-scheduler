@@ -5,11 +5,11 @@ significant finding. The README narrative is written from this log.
 
 ## Phase 0: Design (1 December 2026)
 
-Tools: Claude chat for the first draft; Claude Code for review, experiments and documents.
+Tool: Claude Code, for review, experiments and documents.
 
 | # | What happened | Found by | Result |
 |---|---|---|---|
-| 1 | Claude chat drafted the design and instructions, v0.1 | | Starting point; replaced by the current versions |
+| 1 | AI drafted the design and instructions, v0.1 | | Starting point; replaced by the current versions |
 | 2 | v0.1 retried a deterministic choice 3 times, so it could refuse valid bookings. Its planned test used capacity 1 and could not detect this | Claude Code | [Experiment](spikes/booking-concurrency/): v0.1 booked 40 of 150 valid requests. Replaced with a dealership lock and constraints, which booked 150 |
 | 3 | v0.1 did not handle deadlocks between concurrent inserts | Claude Code | Confirmed in PostgreSQL source and in the experiment |
 | 4 | v0.1 allowed one vehicle in two bays, mixed dealerships, and zero-length bookings | Claude Code | Added constraints; each tested by trying to break it |
