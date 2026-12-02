@@ -76,3 +76,17 @@ start from an empty database; readiness follows the database. **Not verified:** 
 | 6 | Owner asked whether a second technician or bay conflict can happen under the lock | Owner's question | No: bookings that could clash share a lock key. The retry and 503 only protect against writes that bypass the lock |
 
 **Verified:** 235 tests; one-command start from empty; booking and conflict through the running API. **Not verified:** a clean clone; a client cancelling mid-booking.
+
+## Phase 5: Cancellation and safe retry (2 December 2026)
+
+Cut by the owner to keep time for the Must phases. FR-8 is *Designed only*.
+
+## Phase 6: Observability (2 December 2026)
+
+| # | What happened | Found by | Result |
+|---|---|---|---|
+| 1 | Telemetry test broken on purpose, 4 ways | Mutation check | All caught |
+| 2 | AI test setup used positional parameters across two SQL statements | Test run | Rewritten as one statement |
+| 3 | Log timestamps ended with a space | Claude Code, reading container logs | Format fixed |
+
+**Verified:** 237 tests; a booking followed by its trace id in the container; no names or VINs in logs. **Not verified:** OTLP export to a collector; alerts.

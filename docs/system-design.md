@@ -24,7 +24,7 @@ same moment. Section 6 explains the solution.
 | FR-5 | Never double-book a technician or bay, even with simultaneous requests | Implied by brief | Built |
 | FR-6 | Never book one vehicle for overlapping appointments | Assumption | Built |
 | FR-7 | View an appointment | Assumption | Built |
-| FR-8 | Cancel an appointment; retry a request safely | Assumption | Built, lower priority |
+| FR-8 | Cancel an appointment; retry a request safely | Assumption | Designed only |
 | FR-9 | Web app | Implied by brief | Stubbed |
 | FR-10 | Account and sign-in, "my appointments", email or SMS confirmation | Assumption | Designed only |
 
@@ -150,7 +150,7 @@ enough. Only confirming takes the lock; viewing times does not. Tests:
 | Selection | Technician with the fewest skills, then least busy that day, then id, so specialists stay free. Bay by name, then id |
 | Isolation | READ COMMITTED, with reads after the lock as separate statements so that they see the latest data |
 | Failures | Lock wait over 2 s: 503. Deadlock: retry in a new transaction, 3 attempts at most. Vehicle conflict: 409, never retried |
-| Safe retry | Optional `Idempotency-Key`, stored with a request hash in the booking transaction. Same key and body: original appointment. Different body: 422 |
+| Safe retry (designed only) | Optional `Idempotency-Key`, stored with a request hash in the booking transaction. Same key and body: original appointment. Different body: 422 |
 | Integrity | Composite foreign keys stop an appointment from mixing dealerships; `CHECK (end_utc > start_utc)` stops empty ranges, which would avoid the overlap rule |
 | Time | Stored in UTC; opening hours in local time with an IANA zone; a request without a time offset is rejected |
 
@@ -180,16 +180,16 @@ Base path `/api/v1`. Errors are Problem Details (RFC 9457) with a stable `code` 
 | `GET /dealerships` | 200 | |
 | `GET /dealerships/{id}/service-types` | 200 | 404 |
 | `GET /dealerships/{id}/availability?serviceTypeId=&date=` | 200 | 400, 404, 422 |
-| `POST /appointments` with `dealershipId`, `vehicleId`, `serviceTypeId`, `startTime` | 201; 200 on safe retry | 400, 409, 422, 503 |
+| `POST /appointments` with `dealershipId`, `vehicleId`, `serviceTypeId`, `startTime` | 201 | 400, 409, 422, 503 |
 | `GET /appointments/{id}` | 200 | 404 |
-| `POST /appointments/{id}/cancel` | 200, also if already cancelled | 404, 409 |
+| `POST /appointments/{id}/cancel` (designed only) | 200, also if already cancelled | 404, 409 |
 
 | Status | Codes |
 |---|---|
 | 400 | `invalid_request` |
 | 404 | `not_found` (id in the path) |
-| 409 | `no_capacity`, `vehicle_already_booked`, `appointment_already_started` |
-| 422 | `unknown_reference` (id in the body or query), `start_in_past`, `start_too_far_ahead`, `start_not_on_grid`, `outside_opening_hours`, `idempotency_key_reused` |
+| 409 | `no_capacity`, `vehicle_already_booked`; designed only: `appointment_already_started` |
+| 422 | `unknown_reference` (id in the body or query), `start_in_past`, `start_too_far_ahead`, `start_not_on_grid`, `outside_opening_hours`; designed only: `idempotency_key_reused` |
 | 503 | `booking_busy`, `database_unavailable` |
 
 ## 8. Technology choices

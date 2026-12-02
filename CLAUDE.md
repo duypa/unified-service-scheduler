@@ -49,7 +49,7 @@ Nullable enabled, warnings as errors, one public type per file, snake_case in th
 3. **Nothing slow inside the lock:** no HTTP calls, publishing or delays.
 4. **Each retry uses a new transaction and a new `DbContext`.** Retry only deadlocks (`40P01`)
    and serialization failures (`40001`), at most 3 attempts. After a technician or bay violation or a
-   duplicate idempotency key, retry once from the start. Never retry a vehicle conflict, or a lost
+   duplicate idempotency key (not built), retry once from the start. Never retry a vehicle conflict, or a lost
    connection during commit. Map errors by SQLSTATE **and constraint name**.
 5. **Domain is pure:** no I/O, EF Core, ASP.NET Core or system clock. Use `TimeProvider`.
 6. **Time:** UTC `timestamptz` in storage, half-open intervals `[start, end)`, IANA zone per dealership.
@@ -65,7 +65,7 @@ Nullable enabled, warnings as errors, one public type per file, snake_case in th
 - Every built requirement in section 2 has a test. Test names say the behaviour.
 - Required concurrency tests: 20 requests for capacity 1 (exactly 1 succeeds); 10 for capacity 10 (all
   succeed); 20 for capacity 10 (exactly 10); same vehicle at two dealerships (exactly 1); same
-  idempotency key (1 appointment).
+  idempotency key (1 appointment), if safe retry is built.
 - Test every constraint with direct SQL, and daylight-saving dates in both hemispheres.
 - A concurrency test must be seen to **fail without the protection** it covers (for example, with the
   lock removed) before it counts.

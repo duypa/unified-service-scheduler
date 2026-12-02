@@ -3,6 +3,12 @@ using UnifiedServiceScheduler.Api.Errors;
 using UnifiedServiceScheduler.Api.Health;
 using UnifiedServiceScheduler.Application.Appointments;
 using UnifiedServiceScheduler.Application.Availability;
+using UnifiedServiceScheduler.Application.Telemetry;
+using OpenTelemetry;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using UnifiedServiceScheduler.Infrastructure;
 using UnifiedServiceScheduler.Infrastructure.Persistence.Seeding;
 
@@ -22,6 +28,29 @@ builder.Services.AddExceptionHandler<DatabaseUnavailableHandler>();
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 builder.Services.AddOpenApi();
 builder.Services.AddHealth();
+
+// JSON logs on the console, each with the trace id of its request, so that one booking can be followed.
+builder.Logging.AddJsonConsole(options =>
+{
+    options.IncludeScopes = true;
+    options.UseUtcTimestamp = true;
+    options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ";
+});
+var telemetry = builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resource => resource.AddService("unified-service-scheduler"))
+    .WithTracing(tracing => tracing
+        .AddSource(SchedulerTelemetry.Name)
+        .AddSource("Npgsql")
+        .AddAspNetCoreInstrumentation())
+    .WithMetrics(metrics => metrics
+        .AddMeter(SchedulerTelemetry.Name)
+        .AddAspNetCoreInstrumentation())
+    .WithLogging();
+// Export to a monitoring backend only when one is configured, for example OTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4317.
+if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
+{
+    telemetry.UseOtlpExporter();
+}
 
 var app = builder.Build();
 

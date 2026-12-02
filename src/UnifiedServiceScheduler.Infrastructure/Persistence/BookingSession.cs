@@ -1,7 +1,9 @@
 using System.Data;
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using UnifiedServiceScheduler.Application.Appointments;
 using UnifiedServiceScheduler.Application.Storage;
+using UnifiedServiceScheduler.Application.Telemetry;
 using UnifiedServiceScheduler.Domain.Resources;
 using UnifiedServiceScheduler.Domain.Scheduling;
 
@@ -34,7 +36,18 @@ internal sealed class BookingSession : IBookingSession
         Guid dealershipId, DateOnly localDate, TimeRange day, CancellationToken cancellationToken) =>
         Translate(async () =>
         {
-            await DealershipDayLock.AcquireAsync(_db, dealershipId, localDate, cancellationToken);
+            var started = Stopwatch.GetTimestamp();
+            try
+            {
+                await DealershipDayLock.AcquireAsync(_db, dealershipId, localDate, cancellationToken);
+            }
+            finally
+            {
+                var waited = Stopwatch.GetElapsedTime(started);
+                SchedulerTelemetry.LockWait.Record(waited.TotalSeconds);
+                Activity.Current?.SetTag("scheduler.lock_wait_ms", Math.Round(waited.TotalMilliseconds, 1));
+            }
+
             return await ResourceLoader.LoadAsync(_db, dealershipId, day, cancellationToken);
         });
 

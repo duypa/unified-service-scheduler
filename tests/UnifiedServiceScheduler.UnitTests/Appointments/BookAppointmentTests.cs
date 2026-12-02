@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using UnifiedServiceScheduler.Application.Appointments;
 using UnifiedServiceScheduler.Application.Storage;
 using UnifiedServiceScheduler.Domain.Resources;
@@ -198,7 +199,7 @@ public class BookAppointmentTests
     private Task<BookingResult> BookAsync(
         Guid? dealershipId = null, Guid? serviceTypeId = null, Guid? vehicleId = null, DateTimeOffset? startTime = null)
     {
-        var useCase = new BookAppointment(new FakeQueries(_sessions), _sessions, new FixedTime(Now));
+        var useCase = new BookAppointment(new FakeQueries(_sessions), _sessions, new FixedTime(Now), NullLogger<BookAppointment>.Instance);
         return useCase.ExecuteAsync(
             new BookingRequest(dealershipId ?? DealershipId, vehicleId ?? VehicleId, serviceTypeId ?? ServiceTypeId, startTime ?? NineOClock),
             TestContext.Current.CancellationToken);

@@ -19,8 +19,8 @@ Merge to `main` after the owner's review in Phase 8. Push only when the owner as
 | [x] | 2. Domain rules | FR-1, FR-3 | Must |
 | [x] | 3. Database | FR-4, FR-5, FR-6 | Must |
 | [x] | 4. Booking API | FR-1 to FR-7 | Must |
-| [ ] | 5. Cancellation and safe retry | FR-8 | Should |
-| [ ] | 6. Observability | | Must |
+| Cut | 5. Cancellation and safe retry | FR-8 | Should |
+| [x] | 6. Observability | | Must |
 | [ ] | 7. README and samples | FR-9 | Must |
 | [ ] | 8. Owner review | | Must |
 | [ ] | 9. Video and submission | | Must |
@@ -83,6 +83,8 @@ qualification is missing.
 appointment in Swagger after a single `docker compose up --build`.
 
 ## Phase 5. Cancellation and safe retry
+
+**Cut on 2 December by the owner, to keep time for the Must phases.** FR-8 is *Designed only* in the design.
 
 - `POST` cancel: releases the time; repeating it returns 200; refused after the start.
 - `Idempotency-Key`: same body returns the original; different body returns 422.
