@@ -55,6 +55,28 @@ public class DealershipCalendarTests
         Assert.Null(Calendar(Manchester, "01:30", "02:00").OpeningWindow(Date("2027-03-28")));
     }
 
+    // Local midnight to the next local midnight, whatever the opening hours.
+    [Theory]
+    [InlineData(Manchester, "2027-01-04", "2027-01-04T00:00Z", "2027-01-05T00:00Z")]
+    [InlineData(Manchester, "2027-03-28", "2027-03-28T00:00Z", "2027-03-28T23:00Z")] // 23 hours
+    [InlineData(Manchester, "2027-10-31", "2027-10-30T23:00Z", "2027-11-01T00:00Z")] // 25 hours
+    [InlineData(Sydney, "2027-01-04", "2027-01-03T13:00Z", "2027-01-04T13:00Z")]
+    [InlineData(Sydney, "2027-04-04", "2027-04-03T13:00Z", "2027-04-04T14:00Z")]     // 25 hours
+    [InlineData(NewYork, "2027-01-10", "2027-01-10T05:00Z", "2027-01-11T05:00Z")]    // Sunday: closed, still a day
+    public void Whole_local_day_follows_the_clock_change(string zone, string date, string start, string end) =>
+        Assert.Equal(new TimeRange(Utc(start), Utc(end)), Calendar(zone, "08:00", "17:00").Day(Date(date)));
+
+    [Theory]
+    [InlineData(Sydney)]
+    [InlineData(NewYork)]
+    public void Whole_day_at_the_limits_of_the_calendar_is_unknown(string zone)
+    {
+        var calendar = Calendar(zone, "08:00", "17:00");
+
+        Assert.Null(calendar.Day(DateOnly.MinValue));
+        Assert.Null(calendar.Day(DateOnly.MaxValue));
+    }
+
     [Fact]
     public void Is_closed_on_a_weekday_without_hours()
     {

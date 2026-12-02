@@ -58,6 +58,7 @@ public class DealershipTests(PostgresFixture postgres)
                 "/api/v1/appointments",
                 "/api/v1/appointments/{appointmentId}",
                 "/api/v1/dealerships",
+                "/api/v1/dealerships/{dealershipId}/appointments",
                 "/api/v1/dealerships/{dealershipId}/availability",
                 "/api/v1/dealerships/{dealershipId}/service-types",
             ],

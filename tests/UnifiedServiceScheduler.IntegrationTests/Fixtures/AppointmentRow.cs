@@ -7,6 +7,9 @@ namespace UnifiedServiceScheduler.IntegrationTests.Fixtures;
 public sealed record AppointmentRow(
     Guid DealershipId, Guid CustomerId, Guid VehicleId, Guid ServiceTypeId, Guid TechnicianId, Guid ServiceBayId)
 {
+    /// <summary>Leave empty for a new id on every insert, also for copies made with `with`.</summary>
+    public Guid? Id { get; init; }
+
     public DateTime Start { get; init; } = At("09:00");
 
     public DateTime End { get; init; } = At("10:00");
@@ -39,7 +42,7 @@ public sealed record AppointmentRow(
         {
             Parameters =
             {
-                new() { Value = Guid.NewGuid() },
+                new() { Value = Id ?? Guid.NewGuid() },
                 new() { Value = DealershipId },
                 new() { Value = CustomerId },
                 new() { Value = VehicleId },

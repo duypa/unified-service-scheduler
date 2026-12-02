@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using UnifiedServiceScheduler.Api.Contracts;
 using UnifiedServiceScheduler.Api.Errors;
+using UnifiedServiceScheduler.Application.Appointments;
 using UnifiedServiceScheduler.Application.Availability;
 using UnifiedServiceScheduler.Application.Storage;
 
@@ -18,7 +19,18 @@ internal static class DealershipEndpoints
             .WithName("GetAvailability")
             .WithDescription("Start times on a local date when a qualified technician and a service bay are both free.")
             .ProducesProblem(StatusCodes.Status400BadRequest);
+        dealerships.MapGet("/{dealershipId:guid}/appointments", ListAppointments)
+            .WithName("ListDealershipAppointments")
+            .WithDescription("Every appointment that starts on a local date, earliest first, with its technician and bay.")
+            .ProducesProblem(StatusCodes.Status400BadRequest);
     }
+
+    private static async Task<Results<Ok<DealershipAppointmentsResponse>, ProblemHttpResult>> ListAppointments(
+        Guid dealershipId, IsoDate date, ListDealershipAppointments useCase, CancellationToken cancellationToken) =>
+        await useCase.ExecuteAsync(dealershipId, date.Value, cancellationToken) is { } day
+            ? TypedResults.Ok(new DealershipAppointmentsResponse(
+                dealershipId, date.Value, day.TimeZone.Id, day.Appointments.Select(AppointmentEndpoints.ToResponse).ToArray()))
+            : Problems.NotFound("Dealership not found.");
 
     private static async Task<Ok<DealershipResponse[]>> ListDealerships(
         ISchedulerQueries queries, CancellationToken cancellationToken)
@@ -40,9 +52,9 @@ internal static class DealershipEndpoints
     }
 
     private static async Task<Results<Ok<AvailabilityResponse>, ProblemHttpResult>> GetAvailability(
-        Guid dealershipId, Guid serviceTypeId, DateOnly date, GetAvailability useCase, CancellationToken cancellationToken)
+        Guid dealershipId, Guid serviceTypeId, IsoDate date, GetAvailability useCase, CancellationToken cancellationToken)
     {
-        var result = await useCase.ExecuteAsync(dealershipId, serviceTypeId, date, cancellationToken);
+        var result = await useCase.ExecuteAsync(dealershipId, serviceTypeId, date.Value, cancellationToken);
 
         return result switch
         {
@@ -52,7 +64,7 @@ internal static class DealershipEndpoints
             { Times: { } times } => TypedResults.Ok(new AvailabilityResponse(
                 dealershipId,
                 serviceTypeId,
-                date,
+                date.Value,
                 times.TimeZone.Id,
                 times.Periods
                     .Select(period => new AvailableTimeResponse(

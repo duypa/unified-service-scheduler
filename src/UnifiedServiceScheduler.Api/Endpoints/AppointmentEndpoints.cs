@@ -52,7 +52,7 @@ internal static partial class AppointmentEndpoints
             ? TypedResults.Ok(ToResponse(appointment))
             : Problems.NotFound("Appointment not found.");
 
-    private static AppointmentResponse ToResponse(AppointmentDetails appointment) => new(
+    internal static AppointmentResponse ToResponse(AppointmentDetails appointment) => new(
         appointment.Id,
         appointment.DealershipId,
         appointment.CustomerId,

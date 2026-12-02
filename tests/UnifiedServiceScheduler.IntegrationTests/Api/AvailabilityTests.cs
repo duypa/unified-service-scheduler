@@ -129,6 +129,8 @@ public class AvailabilityTests(PostgresFixture postgres)
     [Theory]
     [InlineData("serviceTypeId={0}")]
     [InlineData("serviceTypeId={0}&date=04-01-2027x")]
+    [InlineData("serviceTypeId={0}&date=4 January")]  // the default parser reads this as 1 January 2004
+    [InlineData("serviceTypeId={0}&date=01/04/2027")] // day and month order depends on the reader
     [InlineData("date=2027-01-04")]
     [InlineData("serviceTypeId=abc&date=2027-01-04")]
     public async Task Missing_or_malformed_query_is_an_invalid_request(string query)

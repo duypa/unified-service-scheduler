@@ -243,6 +243,10 @@ public class BookAppointmentTests
 
         public Task<AppointmentDetails?> GetAppointmentAsync(Guid appointmentId, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
+
+        public Task<IReadOnlyList<AppointmentDetails>> GetAppointmentsAsync(
+            DealershipSchedule dealership, TimeRange period, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
     }
 
     /// <summary>Each attempt takes the next failure from the queue: lock timeouts at the lock, the rest at save.</summary>

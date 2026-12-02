@@ -87,4 +87,19 @@ internal sealed class SchedulerQueries(IDbContextFactory<SchedulerDbContext> con
 
         return row is null ? null : AppointmentMapping.ToDetails(row.Appointment, TimeZoneInfo.FindSystemTimeZoneById(row.TimeZone));
     }
+
+    public async Task<IReadOnlyList<AppointmentDetails>> GetAppointmentsAsync(
+        DealershipSchedule dealership, TimeRange period, CancellationToken cancellationToken)
+    {
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        var rows = await db.Appointments
+            .Where(appointment => appointment.DealershipId == dealership.Id
+                && appointment.StartUtc >= period.Start
+                && appointment.StartUtc < period.End)
+            .OrderBy(appointment => appointment.StartUtc)
+            .ThenBy(appointment => appointment.Id)
+            .ToListAsync(cancellationToken);
+
+        return rows.Select(row => AppointmentMapping.ToDetails(row, dealership.TimeZone)).ToList();
+    }
 }

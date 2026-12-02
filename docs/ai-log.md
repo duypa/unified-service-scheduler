@@ -9,7 +9,7 @@ Tools: Claude chat for the first draft; Claude Code for review, experiments and 
 
 | # | What happened | Found by | Result |
 |---|---|---|---|
-| 1 | Claude chat drafted [design](history/system-design-v0.1.md) and [instructions](history/CLAUDE-v0.1.md) v0.1 | | Starting point |
+| 1 | Claude chat drafted the design and instructions, v0.1 | | Starting point; replaced by the current versions |
 | 2 | v0.1 retried a deterministic choice 3 times, so it could refuse valid bookings. Its planned test used capacity 1 and could not detect this | Claude Code | [Experiment](spikes/booking-concurrency/): v0.1 booked 40 of 150 valid requests. Replaced with a dealership lock and constraints, which booked 150 |
 | 3 | v0.1 did not handle deadlocks between concurrent inserts | Claude Code | Confirmed in PostgreSQL source and in the experiment |
 | 4 | v0.1 allowed one vehicle in two bays, mixed dealerships, and zero-length bookings | Claude Code | Added constraints; each tested by trying to break it |
@@ -100,3 +100,17 @@ Cut by the owner to keep time for the Must phases. FR-8 is *Designed only*.
 | 3 | A sample request meant to show a vehicle conflict fell outside New York's opening hours | Claude Code, checking times | Rewritten for a time when both dealerships are open |
 
 **Verified:** every scenario on a fresh database, run as written; simultaneous bookings with curl in Bash and Windows PowerShell; a clean clone with 237 tests.
+
+## Phase 8: Owner review (2 December 2026, in progress)
+
+| # | What happened | Found by | Result |
+|---|---|---|---|
+| 1 | Overview opened with the problem instead of what the system is | Owner | Reworded |
+| 2 | Requirements did not show the brief's acceptance criteria | Owner | Acceptance criteria table, each with how it is met and its evidence |
+| 3 | Design said the web app was stubbed, but nothing stands in for it | Owner | *Designed only*; the OpenAPI contract, Swagger UI and test scenarios take its place, as the brief allows |
+| 4 | Reviewers had to remember generated ids to see a booking | Owner | FR-11: a dealership's appointments for a local date |
+| 5 | A date such as "4 January" was read as 1 January 2004, on availability too | New test | Dates accepted only as `yyyy-MM-dd` |
+| 6 | Tests missed the end of the day and the order of the list; one AI test passed only by luck | Mutation check, repeated runs | Deterministic test added; the lucky test fixed |
+| 7 | Superseded v0.1 drafts were kept in the repository | Owner | Removed; the README and this log tell that story |
+
+**Verified:** 257 tests; every test scenario on a fresh database.

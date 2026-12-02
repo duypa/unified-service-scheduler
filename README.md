@@ -92,4 +92,4 @@ quality when time was short. Each phase is recorded in the [AI log](docs/ai-log.
 
 [Implementation plan](docs/plan.md) · [AI log](docs/ai-log.md) · [Agent instructions](CLAUDE.md).
 Not built: sign-in (designed only, so **do not expose this service publicly**), cancellation and safe
-retry (designed only), and the web app (designed, stubbed by Swagger).
+retry (designed only), and the web app (designed only; Swagger UI and the test scenarios take its place).

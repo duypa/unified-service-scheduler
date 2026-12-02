@@ -24,4 +24,8 @@ public interface ISchedulerQueries
     Task<ResourceSchedule> GetResourcesAsync(Guid dealershipId, TimeRange day, CancellationToken cancellationToken);
 
     Task<AppointmentDetails?> GetAppointmentAsync(Guid appointmentId, CancellationToken cancellationToken);
+
+    /// <summary>Appointments of every status that start within the period, earliest first.</summary>
+    Task<IReadOnlyList<AppointmentDetails>> GetAppointmentsAsync(
+        DealershipSchedule dealership, TimeRange period, CancellationToken cancellationToken);
 }

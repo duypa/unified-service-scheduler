@@ -1,32 +1,43 @@
 # System Design: Unified Service Scheduler
 
-**Scenario A** (domain: Ownership). The whole system is designed; the **backend is implemented** and the
-web app is stubbed with OpenAPI, Swagger UI and step-by-step test scenarios.
+**Scenario A** (domain: Ownership). The whole system is designed and the **backend is implemented**. The
+web app is designed only: the OpenAPI contract, Swagger UI and step-by-step test scenarios take its place.
 
 ## 1. Overview
 
-Dealerships manage service appointments manually, which makes it hard to know what is available and easy
-to double-book. With this system a car owner, or a service advisor on their behalf, chooses a vehicle,
-dealership and service type, sees the times that can be booked, and picks one. The system confirms only
-if **a service bay and a qualified technician are both free for the entire service**, then assigns them.
+An online booking system that replaces manual booking of service appointments at dealerships. A car
+owner, or a service advisor on their behalf, chooses a vehicle, dealership and service type, sees the
+times that can be booked, and picks one. The system confirms only if **a service bay and a qualified
+technician are both free for the entire service**, then assigns them.
 
 **The main problem is concurrency:** several users may try to book the last free technician or bay at the
 same moment. Section 6 explains the solution.
 
 ## 2. Requirements and assumptions
 
+**Acceptance criteria.** The brief's three core requirements for Scenario A, all met by the backend.
+
+| ID | Acceptance criterion (brief) | How it is met | Evidence |
+|---|---|---|---|
+| AC-1 | **Resource-constrained booking:** a user requests a service appointment for a specific vehicle, service type and dealership at a desired time | `POST /api/v1/appointments` with `vehicleId`, `serviceTypeId`, `dealershipId` and `startTime` | [Scenarios](../TEST-SCENARIOS.md) B1–B6; booking tests |
+| AC-2 | **Real-time availability check:** before confirming, both a service bay and a qualified technician are available for the entire service duration | Checked in the booking transaction, after the dealership-and-day lock, on current data; exclusion constraints in PostgreSQL enforce it again (section 6) | Scenarios B4, F1–F3; concurrency and constraint tests |
+| AC-3 | **Confirmed appointment record:** on success, a persistent appointment record associates the customer, vehicle, technician and service bay | A row in PostgreSQL holding all four, returned with `201` and by `GET /api/v1/appointments/{id}` | Scenarios B1–B2; booking tests |
+
+**Functional requirements**
+
 | ID | Requirement | Source | Status |
 |---|---|---|---|
-| FR-1 | List dealerships, their service types, and the times that can be booked | Assumption | Built |
-| FR-2 | Request an appointment for a vehicle, service type, dealership and time | Brief | Built |
-| FR-3 | Before confirming, check that a bay **and** a qualified technician are free for the entire duration | Brief | Built |
-| FR-4 | Save an appointment linking customer, vehicle, technician and bay | Brief | Built |
-| FR-5 | Never double-book a technician or bay, even with simultaneous requests | Implied by brief | Built |
+| FR-1 | List dealerships, their service types, and the times that can be booked | Assumption: to choose a desired time | Built |
+| FR-2 | Request an appointment for a vehicle, service type, dealership and time | AC-1 | Built |
+| FR-3 | Before confirming, check that a bay **and** a qualified technician are free for the entire duration | AC-2 | Built |
+| FR-4 | Save an appointment linking customer, vehicle, technician and bay | AC-3 | Built |
+| FR-5 | Never double-book a technician or bay, even with simultaneous requests | AC-2, for many users | Built |
 | FR-6 | Never book one vehicle for overlapping appointments | Assumption | Built |
 | FR-7 | View an appointment | Assumption | Built |
 | FR-8 | Cancel an appointment; retry a request safely | Assumption | Designed only |
-| FR-9 | Web app | Implied by brief | Stubbed |
+| FR-9 | Web app | Brief: the other service layer | Designed only. As the brief allows, the OpenAPI contract, Swagger UI and [test scenarios](../TEST-SCENARIOS.md) take its place |
 | FR-10 | Account and sign-in, "my appointments", email or SMS confirmation | Assumption | Designed only |
+| FR-11 | List a dealership's appointments for a local date, with technician and bay: a service advisor's day view | Assumption: also shows that a booking was saved | Built |
 
 **Non-functional** (numbers are assumed design targets, not measurements)
 
@@ -73,7 +84,7 @@ in one transaction.
 
 | Component | Role | Status |
 |---|---|---|
-| **Web app** | Booking screens. On "time taken", reloads the list and keeps the user's choices. Shows times in the dealership's zone | Stubbed |
+| **Web app** | Booking screens. On "time taken", reloads the list and keeps the user's choices. Shows times in the dealership's zone | Designed only |
 | **Api** | HTTP, request validation, error responses, OpenAPI, telemetry setup. No business rules | Built |
 | **Application** | One use case per class; controls the booking transaction | Built |
 | **Domain** | Pure scheduling rules: overlap, opening hours, qualification, selection | Built |
@@ -182,6 +193,7 @@ Base path `/api/v1`. Errors are Problem Details (RFC 9457) with a stable `code` 
 | `GET /dealerships/{id}/availability?serviceTypeId=&date=` | 200 | 400, 404, 422 |
 | `POST /appointments` with `dealershipId`, `vehicleId`, `serviceTypeId`, `startTime` | 201 | 400, 409, 422, 503 |
 | `GET /appointments/{id}` | 200 | 404 |
+| `GET /dealerships/{id}/appointments?date=` | 200 | 400, 404 |
 | `POST /appointments/{id}/cancel` (designed only) | 200, also if already cancelled | 404, 409 |
 
 | Status | Codes |

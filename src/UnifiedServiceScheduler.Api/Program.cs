@@ -21,6 +21,7 @@ builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<GetAvailability>();
 builder.Services.AddSingleton<BookAppointment>();
+builder.Services.AddSingleton<ListDealershipAppointments>();
 
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = Problems.AddDefaultCode);
 builder.Services.AddExceptionHandler<DatabaseUnavailableHandler>();

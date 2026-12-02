@@ -140,6 +140,16 @@ two bookings. `08:30` and `09:30` remain: a service may end exactly when another
 **Expected:** `201`, with Sarah (`0101`) and Bay 1 (`0101`) again, straight after Emma's service. Times
 are half-open, `[start, end)`, so 09:00–09:30 and 09:30–10:00 do not overlap.
 
+### B7. See the day's bookings
+
+A service advisor's view of the day, which also shows what was saved.
+
+**Open:** http://localhost:8080/api/v1/dealerships/20000000-0000-7000-8000-000000000001/appointments?date=2027-01-11
+
+**Expected:** `200`. Three appointments, earliest first: Emma at 09:00 with Sarah and Bay 1, Jack at 09:00
+with Oliver and Bay 2, and Grace at 09:30 with Sarah and Bay 1. Grace's refused 09:00 request is not
+there. Open this link again after C1 and F1 to see their bookings.
+
 ---
 
 ## C. One vehicle cannot be in two places
@@ -326,6 +336,9 @@ curl --parallel --parallel-immediate --config test-scenarios/simultaneous-bookin
 **Expected:** two appointments and one `409 no_capacity`. Which car loses changes from run to run. Run it
 only once: a second run is refused because the cars are already booked.
 
+**Check:** open the day's list from B7. At 11:00 there are exactly two appointments, with different
+technicians and different bays.
+
 **Why:** bookings for the same dealership and day take turns behind a database lock, so each one sees the
 bookings committed before it.
 
@@ -338,7 +351,9 @@ docker compose exec -T db psql -U scheduler -d scheduler -c "insert into appoint
 ```
 
 **Expected:** `ERROR: conflicting key value violates exclusion constraint "ex_appointments_technician"`,
-and neither row is saved.
+and neither row is saved: the list for 12 January stays empty.
+
+**Open:** http://localhost:8080/api/v1/dealerships/20000000-0000-7000-8000-000000000001/appointments?date=2027-01-12
 
 **Why:** even if application code had a bug, PostgreSQL rejects overlapping confirmed appointments for a
 technician, a bay or a vehicle.
