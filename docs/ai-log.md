@@ -52,3 +52,14 @@ start from an empty database; readiness follows the database. **Not verified:** 
 | 4 | AI reported the phase ready without running its "without Docker" check | Owner's question | Check run with Docker unreachable: 85 of 85 pass |
 
 **Verified:** 89 tests (85 unit, 4 integration); build has no warnings. **Not verified:** a clean clone.
+
+## Phase 3: Database (1 December 2026)
+
+| # | What happened | Found by | Result |
+|---|---|---|---|
+| 1 | Tests ran before the constraints existed | Test run | 44 of 73 failed first, as expected |
+| 2 | Protections broken on purpose, 36 ways | Mutation check | All caught without the tests that check constraints by name |
+| 3 | First start logged a `fail:` line and a missing-library error, both harmless but misleading | Claude Code, reading container logs | Both removed |
+| 4 | AI's "empty database" recheck was not empty, because its cleanup command failed | Claude Code | Repeated from a removed volume |
+
+**Verified:** 158 tests; one-command start from empty; second start changes nothing. **Not verified:** a clean clone, concurrent `migrate` runs.

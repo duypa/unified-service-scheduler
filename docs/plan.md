@@ -17,7 +17,7 @@ Merge to `main` after the owner's review in Phase 8. Push only when the owner as
 | [x] | 0. Design | | Must |
 | [x] | 1. Scaffold | | Must |
 | [x] | 2. Domain rules | FR-1, FR-3 | Must |
-| [ ] | 3. Database | FR-4, FR-5, FR-6 | Must |
+| [x] | 3. Database | FR-4, FR-5, FR-6 | Must |
 | [ ] | 4. Booking API | FR-1 to FR-7 | Must |
 | [ ] | 5. Cancellation and safe retry | FR-8 | Should |
 | [ ] | 6. Observability | | Must |

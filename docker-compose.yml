@@ -1,4 +1,12 @@
 # Local development only: these credentials are not used anywhere else.
+x-scheduler: &scheduler
+  build:
+    context: .
+    dockerfile: src/UnifiedServiceScheduler.Api/Dockerfile
+  environment:
+    ASPNETCORE_ENVIRONMENT: Development
+    ConnectionStrings__Scheduler: Host=db;Database=scheduler;Username=scheduler;Password=scheduler;GSS Encryption Mode=Disable
+
 services:
   db:
     image: postgres:18
@@ -17,18 +25,21 @@ services:
       timeout: 3s
       retries: 15
 
-  api:
-    build:
-      context: .
-      dockerfile: src/UnifiedServiceScheduler.Api/Dockerfile
-    environment:
-      ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__Scheduler: Host=db;Database=scheduler;Username=scheduler;Password=scheduler
-    ports:
-      - "127.0.0.1:8080:8080"
+  # Creates the tables, adds the sample data to an empty database, then exits.
+  migrate:
+    <<: *scheduler
+    command: ["migrate"]
     depends_on:
       db:
         condition: service_healthy
+
+  api:
+    <<: *scheduler
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   scheduler-data:
