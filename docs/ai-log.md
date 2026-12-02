@@ -36,11 +36,11 @@ documentation, and checking that diagrams parse.
 | 1 | Test setup used a platform that xUnit v3 no longer supports on .NET 10 | Test run | Enabled Microsoft.Testing.Platform; removed two packages |
 | 2 | A passing unit test started to fail. The AI traced it to Windows Smart App Control blocking new builds, and left the security setting to the owner | Repeated test run | Owner turned it off; all tests pass |
 | 3 | The AI's "Docker missing" check passed wrongly, because Testcontainers found Docker another way | Claude Code | Check redone with an unreachable endpoint: tests fail as required |
-| 4 | Owner wanted to review each phase with one command | Owner | API container moved from Phase 6 to Phase 1 |
-| 5 | AI added a CI workflow, which the brief does not ask for | Owner | Removed, to focus on the requirements. Tests run locally; the Phase 7 clean-clone check stays |
+| 4 | Owner wanted to review each phase with one command | Owner | API container moved into Phase 1 |
+| 5 | AI added a CI workflow, which the brief does not ask for | Owner | Removed, to focus on the requirements. Tests run locally; the Phase 6 clean-clone check stays |
 
 **Verified:** 6 tests; mutations of the Domain reference rule and readiness check are caught; one-command
-start from an empty database; readiness follows the database. **Not verified:** a clean clone (checked in Phase 7).
+start from an empty database; readiness follows the database. **Not verified:** a clean clone (checked in Phase 6).
 
 ## Phase 2: Domain rules (1 December 2026)
 
@@ -77,11 +77,10 @@ start from an empty database; readiness follows the database. **Not verified:** 
 
 **Verified:** 235 tests; one-command start from empty; booking and conflict through the running API. **Not verified:** a clean clone; a client cancelling mid-booking.
 
-## Phase 5: Cancellation and safe retry (2 December 2026)
+**Owner decision (2 December 2026):** cancellation and safe retry (FR-8) were not built, to keep time for the
+required work. They are *Designed only* in the design.
 
-Cut by the owner to keep time for the Must phases. FR-8 is *Designed only*.
-
-## Phase 6: Observability (2 December 2026)
+## Phase 5: Observability (2 December 2026)
 
 | # | What happened | Found by | Result |
 |---|---|---|---|
@@ -91,7 +90,7 @@ Cut by the owner to keep time for the Must phases. FR-8 is *Designed only*.
 
 **Verified:** 237 tests; a booking followed by its trace id in the container; no names or VINs in logs. **Not verified:** OTLP export to a collector; alerts.
 
-## Phase 7: README and test scenarios (2 December 2026)
+## Phase 6: README and test scenarios (2 December 2026)
 
 | # | What happened | Found by | Result |
 |---|---|---|---|
@@ -101,7 +100,7 @@ Cut by the owner to keep time for the Must phases. FR-8 is *Designed only*.
 
 **Verified:** every scenario on a fresh database, run as written; simultaneous bookings with curl in Bash and Windows PowerShell; a clean clone with 237 tests.
 
-## Phase 8: Owner review (2 December 2026, in progress)
+## Phase 7: Owner review (2 December 2026)
 
 | # | What happened | Found by | Result |
 |---|---|---|---|

@@ -58,7 +58,7 @@ questioned and decided; the AI proposed, built and had to prove its work.
   code and design disagreed, the agent had to stop and ask.
 - **Rules that must not be broken**, in [CLAUDE.md](CLAUDE.md): take the lock before reading, never weaken
   a database constraint, never skip or weaken a test, and report what was not verified.
-- **One phase at a time.** The agent built one phase of the [plan](docs/plan.md), ran its exit check,
+- **One phase at a time.** The agent built one phase of the [plan](docs/implementation-plan.md), ran its exit check,
   showed the evidence and stopped. I reviewed and approved before anything was committed or the next phase
   started.
 
@@ -89,6 +89,6 @@ quality when time was short. Each phase is recorded in the [AI log](docs/ai-log.
 
 ## More
 
-[Implementation plan](docs/plan.md) · [AI log](docs/ai-log.md) · [Agent instructions](CLAUDE.md).
+[Implementation plan](docs/implementation-plan.md) · [AI log](docs/ai-log.md) · [Agent instructions](CLAUDE.md).
 Not built: sign-in (designed only, so **do not expose this service publicly**), cancellation and safe
 retry (designed only), and the web app (designed only; Swagger UI and the test scenarios take its place).

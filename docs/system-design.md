@@ -259,7 +259,7 @@ flowchart LR
 | Control | How it protects quality |
 |---|---|
 | **Instructions** ([`CLAUDE.md`](../CLAUDE.md)) | Rules that must not be broken, so the AI works within the design |
-| **Phased plan** ([`plan.md`](plan.md)) | Small steps, each with tests and an exit check; nothing starts before the last phase is approved |
+| **Phased plan** ([`implementation-plan.md`](implementation-plan.md)) | Small steps, each with tests and an exit check; nothing starts before the last phase is approved |
 | **Evidence, not claims** | The AI reports commands, results and what it did not verify |
 | **Tests that can fail** | Protections are removed on purpose to prove that the tests notice |
 | **Owner review** | The owner questions, tests by hand, and commits only what is approved |

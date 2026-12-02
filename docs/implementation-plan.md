@@ -1,6 +1,6 @@
 # Implementation plan
 
-Submission: 2 December 2026, morning. Requirements and design: [system-design.md](system-design.md).
+Requirements and design: [system-design.md](system-design.md).
 Coding rules: [CLAUDE.md](../CLAUDE.md).
 
 ## How we work
@@ -10,7 +10,7 @@ Coding rules: [CLAUDE.md](../CLAUDE.md).
 3. The owner reviews, asks questions, and approves or requests changes.
 4. After approval: `ai-log.md` entry, tick the box, commit on `develop`. **Only then does the next phase start.**
 
-Merge to `main` after the owner's review in Phase 8. Push only when the owner asks.
+Merge to `main` after the owner's review in Phase 7. Push only when the owner asks.
 
 | Done | Phase | Requirements | Priority |
 |---|---|---|---|
@@ -19,14 +19,9 @@ Merge to `main` after the owner's review in Phase 8. Push only when the owner as
 | [x] | 2. Domain rules | FR-1, FR-3 | Must |
 | [x] | 3. Database | FR-4, FR-5, FR-6 | Must |
 | [x] | 4. Booking API | FR-1 to FR-7 | Must |
-| Cut | 5. Cancellation and safe retry | FR-8 | Should |
-| [x] | 6. Observability | | Must |
-| [x] | 7. README and samples | FR-9 | Must |
-| [ ] | 8. Owner review | | Must |
-| [ ] | 9. Video and submission | | Must |
-
-**If time runs short, cut in this order:** safe retry, cancellation, custom metrics. Anything cut becomes
-*Designed only* in section 2 of the design. **Never cut:** booking, concurrency tests, README.
+| [x] | 5. Observability | | Must |
+| [x] | 6. README and test scenarios | FR-9 | Must |
+| [x] | 7. Owner review | | Must |
 
 ## Phase 1. Scaffold
 
@@ -82,25 +77,14 @@ qualification is missing.
 **Exit:** all tests pass; the concurrency tests that depend on the lock are seen to fail with it removed; the owner has booked an
 appointment in Swagger after a single `docker compose up --build`.
 
-## Phase 5. Cancellation and safe retry
-
-**Cut on 2 December by the owner, to keep time for the Must phases.** FR-8 is *Designed only* in the design.
-
-- `POST` cancel: releases the time; repeating it returns 200; refused after the start.
-- `Idempotency-Key`: same body returns the original; different body returns 422.
-
-**Tests:** rebooking a cancelled time; 10 simultaneous requests with one key create 1 appointment; same
-key at two dealerships.
-**Exit:** all tests pass.
-
-## Phase 6. Observability
+## Phase 5. Observability
 
 - JSON logs with trace ids, `BookAppointment` span, metrics from section 9 of the design; console output, OTLP by configuration.
 
 **Tests:** logs for a booking contain no name, email or VIN.
 **Exit:** a booking can be followed by its trace id.
 
-## Phase 7. README and samples
+## Phase 6. README and test scenarios
 
 - `README.md`: build, run, test, **AI Collaboration Narrative**.
 - `TEST-SCENARIOS.md`: steps for Swagger with input to copy and expected results, covering the main journey,
@@ -108,25 +92,12 @@ key at two dealerships.
 
 **Exit:** README followed on a clean clone, using only its instructions.
 
-## Phase 8. Owner review
+## Phase 7. Owner review
 
 - The owner reads every file and can explain it; findings go into `ai-log.md`.
 - Documents match the code; no unused code or packages; no secrets or personal files.
 
 **Exit:** no open findings; `develop` merged to `main`.
-
-## Phase 9. Video and submission (outside the repository)
-
-| Part | Content |
-|---|---|
-| Introduction | Owner and scenario |
-| Design | Architecture and concurrency (section 6) |
-| Implementation | Booking transaction and constraints |
-| Demo | Available times, booking, conflict, concurrency test |
-| AI story (1–2 min) | First design was wrong; experiment; owner's corrections |
-| Learning | Challenges and what comes next |
-
-**Exit:** 5–10 minutes long; links work from another account or a private window.
 
 ## Seed data
 

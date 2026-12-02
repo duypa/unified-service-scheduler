@@ -5,7 +5,7 @@ Working agreement between the owner (Duy Pham) and the AI coding agent.
 ## Read first
 
 1. `docs/system-design.md`: **source of truth** for requirements, contract and design. Do not copy it here.
-2. `docs/plan.md`: phases, exit checks and what to cut first.
+2. `docs/implementation-plan.md`: phases, exit checks and what to cut first.
 3. `docs/ai-log.md`: what has already been tried, and where the AI was wrong.
 
 If code, tests and design disagree, **stop and ask**. Never change the design to match the code without
@@ -72,7 +72,7 @@ Nullable enabled, warnings as errors, one public type per file, snake_case in th
 
 ## Working agreement
 
-- **One phase at a time.** Implement a phase from `docs/plan.md`, run its exit check, then stop and ask
+- **One phase at a time.** Implement a phase from `docs/implementation-plan.md`, run its exit check, then stop and ask
   for review. Start the next phase only after approval. Ask before departing from the plan.
 - **Small steps.** Explain non-obvious choices in the reply; comment only what code cannot say.
 - **Show evidence.** Report commands run and their results. Say what was not verified.
@@ -86,4 +86,4 @@ Nullable enabled, warnings as errors, one public type per file, snake_case in th
 ## Definition of done
 
 `dotnet build` has no warnings, `dotnet test` passes with Docker running, the exit check in
-`docs/plan.md` has been run, and documents match the code.
+`docs/implementation-plan.md` has been run, and documents match the code.
