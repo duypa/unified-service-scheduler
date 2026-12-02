@@ -140,11 +140,12 @@ two bookings. `08:30` and `09:30` remain: a service may end exactly when another
 **Expected:** `201`, with Sarah (`0101`) and Bay 1 (`0101`) again, straight after Emma's service. Times
 are half-open, `[start, end)`, so 09:00–09:30 and 09:30–10:00 do not overlap.
 
-### B7. See the day's bookings
+### B7. See the bookings
 
-A service advisor's view of the day, which also shows what was saved.
+A service advisor's view of every upcoming appointment, which also shows what was saved. Add
+`?date=2027-01-11` to the link to see one day only.
 
-**Open:** http://localhost:8080/api/v1/dealerships/20000000-0000-7000-8000-000000000001/appointments?date=2027-01-11
+**Open:** http://localhost:8080/api/v1/dealerships/20000000-0000-7000-8000-000000000001/appointments
 
 **Expected:** `200`. Three appointments, earliest first: Emma at 09:00 with Sarah and Bay 1, Jack at 09:00
 with Oliver and Bay 2, and Grace at 09:30 with Sarah and Bay 1. Grace's refused 09:00 request is not
@@ -325,7 +326,15 @@ time.
 
 ### F1. Three bookings at the same moment for two places
 
-Run in a second terminal, in the repository folder. In Windows PowerShell, type `curl.exe` instead of `curl`.
+Run in a second terminal, in the repository folder.
+
+**Windows PowerShell** (type `curl.exe`: plain `curl` there is PowerShell's `Invoke-WebRequest`, which fails):
+
+```powershell
+curl.exe --parallel --parallel-immediate --config test-scenarios/simultaneous-bookings.txt
+```
+
+**Bash** (macOS, Linux, Git Bash):
 
 ```bash
 curl --parallel --parallel-immediate --config test-scenarios/simultaneous-bookings.txt
@@ -336,7 +345,7 @@ curl --parallel --parallel-immediate --config test-scenarios/simultaneous-bookin
 **Expected:** two appointments and one `409 no_capacity`. Which car loses changes from run to run. Run it
 only once: a second run is refused because the cars are already booked.
 
-**Check:** open the day's list from B7. At 11:00 there are exactly two appointments, with different
+**Check:** open the list from B7. At 11:00 there are exactly two appointments, with different
 technicians and different bays.
 
 **Why:** bookings for the same dealership and day take turns behind a database lock, so each one sees the

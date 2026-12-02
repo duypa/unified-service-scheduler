@@ -139,10 +139,70 @@ public class DealershipAppointmentsTests(PostgresFixture postgres)
         await response.HasProblemAsync(HttpStatusCode.NotFound, "not_found");
     }
 
+    [Fact]
+    public async Task Without_a_date_lists_every_upcoming_appointment()
+    {
+        // The test clock is 1 January 2027, midnight UTC. Bookings can be made up to 1 April.
+        var scenario = await Scenario.CreateAsync(postgres, 1, 1);
+        await using (var connection = await postgres.OpenConnectionAsync(Cancellation))
+        {
+            var row = await RowAsync(connection, scenario);
+            // London is on summer time by 1 April, so its last local minute is 22:45-23:00 UTC.
+            foreach (var start in new[] { "2026-12-31T23:45:00Z", "2027-01-01T00:00:00Z", "2027-04-01T22:45:00Z", "2027-04-01T23:00:00Z" })
+            {
+                var at = DateTime.Parse(start, System.Globalization.CultureInfo.InvariantCulture).ToUniversalTime();
+                await (row with { Start = at, End = at.AddMinutes(15) }).InsertAsync(connection, Cancellation);
+            }
+        }
+
+        await using var api = new ApiFactory(postgres.ConnectionString);
+        var client = api.CreateClient();
+        await scenario.BookAsync(client, "2027-01-05T09:00:00Z", vehicle: 1);
+        await scenario.BookAsync(client, "2027-01-04T09:00:00Z", vehicle: 2);
+
+        var response = await client.GetAsync($"/api/v1/dealerships/{scenario.DealershipId}/appointments", Cancellation);
+        var body = await response.ReadJsonAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(JsonValueKind.Null, body.GetProperty("date").ValueKind);
+        Assert.Equal(
+            [
+                "2027-01-01T00:00:00+00:00", // from the start of today
+                "2027-01-04T09:00:00+00:00",
+                "2027-01-05T09:00:00+00:00",
+                "2027-04-01T23:45:00+01:00", // to the end of the last bookable day
+            ],
+            body.GetProperty("appointments").EnumerateArray().Select(appointment => appointment.GetProperty("startTime").GetString()));
+    }
+
+    [Fact]
+    public async Task Without_a_date_starts_at_local_midnight_not_now()
+    {
+        // The test clock reads 19:00 on 31 December in New York. A 10:00 appointment that day is still listed.
+        var scenario = await Scenario.CreateAsync(postgres, 1, 1, timeZone: "America/New_York");
+        await using (var connection = await postgres.OpenConnectionAsync(Cancellation))
+        {
+            var row = await RowAsync(connection, scenario);
+            foreach (var start in new[] { "2026-12-31T04:45:00Z", "2026-12-31T15:00:00Z" }) // 23:45 the day before; 10:00 today
+            {
+                var at = DateTime.Parse(start, System.Globalization.CultureInfo.InvariantCulture).ToUniversalTime();
+                await (row with { Start = at, End = at.AddMinutes(15) }).InsertAsync(connection, Cancellation);
+            }
+        }
+
+        await using var api = new ApiFactory(postgres.ConnectionString);
+        var body = await (await api.CreateClient().GetAsync(
+            $"/api/v1/dealerships/{scenario.DealershipId}/appointments", Cancellation)).ReadJsonAsync();
+
+        Assert.Equal(
+            ["2026-12-31T10:00:00-05:00"],
+            body.GetProperty("appointments").EnumerateArray().Select(appointment => appointment.GetProperty("startTime").GetString()));
+    }
+
     [Theory]
-    [InlineData("")]
     [InlineData("?date=4 January")]
-    public async Task Missing_or_malformed_date_is_an_invalid_request(string query)
+    [InlineData("?date=2027-13-01")]
+    public async Task Malformed_date_is_an_invalid_request(string query)
     {
         var scenario = await Scenario.CreateAsync(postgres, 1, 1);
         await using var api = new ApiFactory(postgres.ConnectionString);

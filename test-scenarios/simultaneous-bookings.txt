@@ -1,6 +1,7 @@
 # Three bookings for Manchester at 11:00, sent at the same moment. There are only two bays,
-# so exactly two succeed. Run from the repository root (in Windows PowerShell, type curl.exe):
-#   curl --parallel --parallel-immediate --config test-scenarios/simultaneous-bookings.txt
+# so exactly two succeed. Run from the repository root:
+#   Windows PowerShell: curl.exe --parallel --parallel-immediate --config test-scenarios/simultaneous-bookings.txt
+#   Bash:               curl --parallel --parallel-immediate --config test-scenarios/simultaneous-bookings.txt
 
 silent
 url = "http://localhost:8080/api/v1/appointments"

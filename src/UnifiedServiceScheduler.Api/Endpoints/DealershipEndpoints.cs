@@ -21,15 +21,15 @@ internal static class DealershipEndpoints
             .ProducesProblem(StatusCodes.Status400BadRequest);
         dealerships.MapGet("/{dealershipId:guid}/appointments", ListAppointments)
             .WithName("ListDealershipAppointments")
-            .WithDescription("Every appointment that starts on a local date, earliest first, with its technician and bay.")
+            .WithDescription("Appointments with their technician and bay, earliest first: on a local date, or without a date every upcoming one.")
             .ProducesProblem(StatusCodes.Status400BadRequest);
     }
 
     private static async Task<Results<Ok<DealershipAppointmentsResponse>, ProblemHttpResult>> ListAppointments(
-        Guid dealershipId, IsoDate date, ListDealershipAppointments useCase, CancellationToken cancellationToken) =>
-        await useCase.ExecuteAsync(dealershipId, date.Value, cancellationToken) is { } day
+        Guid dealershipId, IsoDate? date, ListDealershipAppointments useCase, CancellationToken cancellationToken) =>
+        await useCase.ExecuteAsync(dealershipId, date?.Value, cancellationToken) is { } day
             ? TypedResults.Ok(new DealershipAppointmentsResponse(
-                dealershipId, date.Value, day.TimeZone.Id, day.Appointments.Select(AppointmentEndpoints.ToResponse).ToArray()))
+                dealershipId, date?.Value, day.TimeZone.Id, day.Appointments.Select(AppointmentEndpoints.ToResponse).ToArray()))
             : Problems.NotFound("Dealership not found.");
 
     private static async Task<Ok<DealershipResponse[]>> ListDealerships(

@@ -37,7 +37,7 @@ same moment. Section 6 explains the solution.
 | FR-8 | Cancel an appointment; retry a request safely | Assumption | Designed only |
 | FR-9 | Web app | Brief: the other service layer | Designed only. As the brief allows, the OpenAPI contract, Swagger UI and [test scenarios](../TEST-SCENARIOS.md) take its place |
 | FR-10 | Account and sign-in, "my appointments", email or SMS confirmation | Assumption | Designed only |
-| FR-11 | List a dealership's appointments for a local date, with technician and bay: a service advisor's day view | Assumption: also shows that a booking was saved | Built |
+| FR-11 | List a dealership's upcoming appointments, or one local date's, with technician and bay: a service advisor's view | Assumption: also shows that a booking was saved | Built |
 
 **Non-functional** (numbers are assumed design targets, not measurements)
 
@@ -193,7 +193,7 @@ Base path `/api/v1`. Errors are Problem Details (RFC 9457) with a stable `code` 
 | `GET /dealerships/{id}/availability?serviceTypeId=&date=` | 200 | 400, 404, 422 |
 | `POST /appointments` with `dealershipId`, `vehicleId`, `serviceTypeId`, `startTime` | 201 | 400, 409, 422, 503 |
 | `GET /appointments/{id}` | 200 | 404 |
-| `GET /dealerships/{id}/appointments?date=` | 200 | 400, 404 |
+| `GET /dealerships/{id}/appointments`, optional `?date=` | 200 | 400, 404 |
 | `POST /appointments/{id}/cancel` (designed only) | 200, also if already cancelled | 404, 409 |
 
 | Status | Codes |
