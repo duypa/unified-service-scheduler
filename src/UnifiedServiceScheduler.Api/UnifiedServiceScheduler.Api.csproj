@@ -3,4 +3,8 @@
     <ProjectReference Include="..\UnifiedServiceScheduler.Application\UnifiedServiceScheduler.Application.csproj" />
     <ProjectReference Include="..\UnifiedServiceScheduler.Infrastructure\UnifiedServiceScheduler.Infrastructure.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
+  </ItemGroup>
 </Project>

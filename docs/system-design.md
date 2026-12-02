@@ -194,16 +194,16 @@ Base path `/api/v1`. Errors are Problem Details (RFC 9457) with a stable `code` 
 
 ## 8. Technology choices
 
-| Technology | Why | Alternative considered |
-|---|---|---|
-| **PostgreSQL 18** | Range types and exclusion constraints enforce "no overlap" directly on the appointment row | **SQL Server:** works, using a row per 15-minute slot with unique indexes: more rows, and the grid becomes part of the data. Its container supports only x86-64. **NoSQL:** scales out further, but our problem is contention on one dealership's data, which partitioning does not spread. **PostgreSQL 19:** released only on 19 Nov 2026 |
-| **.NET 10, Minimal APIs** | Author's strongest stack; mature; LTS to Nov 2028 | **.NET 11:** weeks old, same end of support |
-| **EF Core 10 with Npgsql** | Mapping and migrations; raw SQL for the lock and constraints | **Dapper:** needs hand-written mapping and a migration tool |
-| **React, TypeScript** (designed only) | Widely used, suits phones, typed client from OpenAPI | **Blazor:** larger first download or a constant connection |
-| **OpenAPI, Swagger UI** | Contract and client stub generated from the code | Hand-written contract: drifts |
-| **OpenTelemetry, `ILogger`** | One vendor-neutral pipeline for all signals | **Serilog:** a second pipeline |
-| **xUnit, Testcontainers** | Tests run on real PostgreSQL, where the guarantees live | **In-memory database:** no constraints or locks |
-| **Docker Compose** | One command to run | **Kubernetes:** unnecessary locally |
+| Technology | Why |
+|---|---|
+| **PostgreSQL 18** | Exclusion constraints on time ranges reject an overlapping booking of a technician, bay or vehicle on the appointment row itself, so the database has the final word even if application code is wrong. Advisory locks provide the dealership-and-day lock without a lock table. Mature, open source, and offered as a managed service by every major cloud |
+| **.NET 10, ASP.NET Core Minimal APIs** | Long-term support until November 2028; fast, and runs in a small Linux container. Endpoints only translate HTTP to use cases, which Minimal APIs do with little code; typed results are checked by the compiler and describe each response in OpenAPI |
+| **EF Core 10 with Npgsql** | Typed queries and versioned migrations, with raw SQL where precision matters: the lock and the constraints |
+| **React, TypeScript** (designed only) | Widely used for responsive web apps; client types generated from the OpenAPI contract |
+| **OpenAPI, Swagger UI** | The contract is generated from the code, so it cannot drift; Swagger UI lets anyone try the API without a client |
+| **OpenTelemetry, `ILogger`** | Vendor-neutral standard for logs, traces and metrics, built into .NET; exported to any monitoring backend by configuration |
+| **xUnit, Testcontainers** | Tests run on real PostgreSQL 18, where the constraints and locks live |
+| **Docker Compose** | One command creates the database, adds sample data and starts the API |
 
 ## 9. Observability
 
@@ -261,7 +261,7 @@ flowchart LR
 | The AI expected random retries to fail | Experiment | It was wrong: they work, with slow outliers |
 | The AI left the frontend out of the design | Owner | The design covers the whole system |
 | The AI's refusal flow returned alternative times | Owner's user journey (show only times that can be booked) | Feature became redundant and was removed |
-| The AI claimed SQL Server could not declare the overlap rule | Owner's questions | Wrong: slot rows can. Comparison corrected |
+| The AI claimed SQL Server could not declare the overlap rule | Owner's questions | Wrong: slot rows can. Corrected before PostgreSQL was chosen |
 | The AI locked the whole dealership | Owner questioned it; alternatives were tested | Narrowed to dealership and day. Locking service type or start time refused half of valid bookings in the cases where they fail |
 | Guest booking or accounts | Owner | Accounts, for a simpler booking flow |
 | The AI's design was too long | Owner | Cut to the brief's requirements and the main problem |

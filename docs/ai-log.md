@@ -63,3 +63,16 @@ start from an empty database; readiness follows the database. **Not verified:** 
 | 4 | AI's "empty database" recheck was not empty, because its cleanup command failed | Claude Code | Repeated from a removed volume |
 
 **Verified:** 158 tests; one-command start from empty; second start changes nothing. **Not verified:** a clean clone, concurrent `migrate` runs.
+
+## Phase 4: Booking API (2 December 2026)
+
+| # | What happened | Found by | Result |
+|---|---|---|---|
+| 1 | All new tests passed on the first run, so passing proved little | Mutation check | 3 of 24 breakages not caught: cancelled appointments, inactive resources, other dealerships' resources. 5 tests added; all caught |
+| 2 | Lock removed on purpose | Mutation check | 5 of 6 concurrency tests fail; the constraints alone still allow one winner for one place |
+| 3 | AI's fake session treated "technician taken" as "no failure" | Claude Code | Fake rewritten before relying on results |
+| 4 | Expected booking conflicts were logged as errors with stack traces | Claude Code, in container logs | Logged at debug level; unexpected errors still logged |
+| 5 | Technology section justified .NET by the author's experience and listed alternatives | Owner | Rewritten to explain each choice for this problem |
+| 6 | Owner asked whether a second technician or bay conflict can happen under the lock | Owner's question | No: bookings that could clash share a lock key. The retry and 503 only protect against writes that bypass the lock |
+
+**Verified:** 235 tests; one-command start from empty; booking and conflict through the running API. **Not verified:** a clean clone; a client cancelling mid-booking.

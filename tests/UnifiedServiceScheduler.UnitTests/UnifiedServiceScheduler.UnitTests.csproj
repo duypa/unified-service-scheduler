@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\UnifiedServiceScheduler.Domain\UnifiedServiceScheduler.Domain.csproj" />
+    <ProjectReference Include="..\..\src\UnifiedServiceScheduler.Application\UnifiedServiceScheduler.Application.csproj" />
   </ItemGroup>
 
   <ItemGroup>
