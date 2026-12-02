@@ -21,7 +21,7 @@ Merge to `main` after the owner's review in Phase 8. Push only when the owner as
 | [x] | 4. Booking API | FR-1 to FR-7 | Must |
 | Cut | 5. Cancellation and safe retry | FR-8 | Should |
 | [x] | 6. Observability | | Must |
-| [ ] | 7. README and samples | FR-9 | Must |
+| [x] | 7. README and samples | FR-9 | Must |
 | [ ] | 8. Owner review | | Must |
 | [ ] | 9. Video and submission | | Must |
 
@@ -102,8 +102,9 @@ key at two dealerships.
 
 ## Phase 7. README and samples
 
-- `README.md`: build, run, test, sample requests, **AI Collaboration Narrative**.
-- `requests.http` covering the main journey, a conflict, and a validation error.
+- `README.md`: build, run, test, **AI Collaboration Narrative**.
+- `TEST-SCENARIOS.md`: steps for Swagger with input to copy and expected results, covering the main journey,
+  conflicts, validation errors and simultaneous bookings.
 
 **Exit:** README followed on a clean clone, using only its instructions.
 

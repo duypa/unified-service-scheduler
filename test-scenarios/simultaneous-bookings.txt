@@ -1,0 +1,23 @@
+# Three bookings for Manchester at 11:00, sent at the same moment. There are only two bays,
+# so exactly two succeed. Run from the repository root (in Windows PowerShell, type curl.exe):
+#   curl --parallel --parallel-immediate --config test-scenarios/simultaneous-bookings.txt
+
+silent
+url = "http://localhost:8080/api/v1/appointments"
+header = "Content-Type: application/json"
+data = "{\"dealershipId\":\"20000000-0000-7000-8000-000000000001\",\"vehicleId\":\"70000000-0000-7000-8000-000000000001\",\"serviceTypeId\":\"30000000-0000-7000-8000-000000000101\",\"startTime\":\"2027-01-11T11:00:00Z\"}"
+write-out = "\n\n"
+
+next
+silent
+url = "http://localhost:8080/api/v1/appointments"
+header = "Content-Type: application/json"
+data = "{\"dealershipId\":\"20000000-0000-7000-8000-000000000001\",\"vehicleId\":\"70000000-0000-7000-8000-000000000002\",\"serviceTypeId\":\"30000000-0000-7000-8000-000000000101\",\"startTime\":\"2027-01-11T11:00:00Z\"}"
+write-out = "\n\n"
+
+next
+silent
+url = "http://localhost:8080/api/v1/appointments"
+header = "Content-Type: application/json"
+data = "{\"dealershipId\":\"20000000-0000-7000-8000-000000000001\",\"vehicleId\":\"70000000-0000-7000-8000-000000000003\",\"serviceTypeId\":\"30000000-0000-7000-8000-000000000101\",\"startTime\":\"2027-01-11T11:00:00Z\"}"
+write-out = "\n\n"

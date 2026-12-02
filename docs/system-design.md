@@ -1,7 +1,7 @@
 # System Design: Unified Service Scheduler
 
 **Scenario A** (domain: Ownership). The whole system is designed; the **backend is implemented** and the
-web app is stubbed with OpenAPI, Swagger UI and `requests.http`.
+web app is stubbed with OpenAPI, Swagger UI and step-by-step test scenarios.
 
 ## 1. Overview
 

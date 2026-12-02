@@ -90,3 +90,13 @@ Cut by the owner to keep time for the Must phases. FR-8 is *Designed only*.
 | 3 | Log timestamps ended with a space | Claude Code, reading container logs | Format fixed |
 
 **Verified:** 237 tests; a booking followed by its trace id in the container; no names or VINs in logs. **Not verified:** OTLP export to a collector; alerts.
+
+## Phase 7: README and test scenarios (2 December 2026)
+
+| # | What happened | Found by | Result |
+|---|---|---|---|
+| 1 | AI's README covered much more than the brief asks for | Owner | Cut to build, run, test and the AI narrative; details stay in the design |
+| 2 | Owner wanted reviewers to test without typing ids and times | Owner | `TEST-SCENARIOS.md` with JSON to copy and expected results; `requests.http` removed |
+| 3 | A sample request meant to show a vehicle conflict fell outside New York's opening hours | Claude Code, checking times | Rewritten for a time when both dealerships are open |
+
+**Verified:** every scenario on a fresh database, run as written; simultaneous bookings with curl in Bash and Windows PowerShell; a clean clone with 237 tests.
